@@ -1,0 +1,167 @@
+{
+  "name": "Event Staffing Intelligence",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "event-staffing-insights",
+        "responseMode": "responseNode",
+        "options": {
+          "responseContentType": "application/json"
+        }
+      },
+      "id": "Webhook_Trigger",
+      "name": "Inbound Event Profile",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 3,
+      "position": [260, 320]
+    },
+    {
+      "parameters": {
+        "functionCode": "const body = items[0].json.body || items[0].json;\n\nconst parseNumber = (value, fallback) => {\n  const parsed = Number(value);\n  return Number.isFinite(parsed) ? parsed : fallback;\n};\n\nconst serviceLevel = (body.serviceLevel || body.service_level || 'standard').toLowerCase();\nconst eventType = (body.eventType || body.event_type || 'conference').toLowerCase();\nconst venueType = (body.venueType || body.venue_type || body?.venue?.type || 'convention_center').toLowerCase();\n\nconst normalized = {\n  id: body.id || `evt_${Date.now()}`,\n  name: body.name || 'Untitled Event',\n  date: body.date || new Date().toISOString(),\n  eventType,\n  expectedAttendees: parseNumber(body.expectedAttendees || body.attendees, 500),\n  durationHours: parseNumber(body.durationHours || body.duration_hours, 6),\n  serviceLevel,\n  complexityFactor: parseNumber(body.complexityFactor || body.complexity_factor || 1, 1),\n  alcoholService: Boolean(body.alcoholService ?? body.alcohol_service ?? false),\n  vipGuests: parseNumber(body.vipGuests || body.vip_guests, 0),\n  venue: {\n    capacity: parseNumber(body.venue?.capacity || body.venueCapacity, 600),\n    type: venueType,\n    zones: parseNumber(body.venue?.zones || body.venue_zones, 4)\n  }\n};\n\nreturn [{ json: normalized }];"
+      },
+      "id": "Normalizer",
+      "name": "Normalize Event Payload",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [540, 320]
+    },
+    {
+      "parameters": {
+        "functionCode": "const historicalEvents = [\n  {\n    id: 'evt_001',\n    name: 'Tech Innovators Summit',\n    eventType: 'conference',\n    actualAttendees: 1200,\n    durationHours: 9,\n    serviceLevel: 'premium',\n    complexityFactor: 1.2,\n    vipGuests: 150,\n    venue: { type: 'convention_center', zones: 6 },\n    departments: {\n      Operations: 24,\n      Security: 18,\n      Hospitality: 36,\n      'A/V': 16,\n      Logistics: 18\n    }\n  },\n  {\n    id: 'evt_002',\n    name: 'City Lights Music Festival',\n    eventType: 'festival',\n    actualAttendees: 4800,\n    durationHours: 12,\n    serviceLevel: 'vip',\n    complexityFactor: 1.8,\n    vipGuests: 400,\n    venue: { type: 'outdoor', zones: 8 },\n    departments: {\n      Operations: 60,\n      Security: 85,\n      Hospitality: 48,\n      'A/V': 25,\n      Logistics: 42\n    }\n  },\n  {\n    id: 'evt_003',\n    name: 'Elite Corporate Gala',\n    eventType: 'corporate',\n    actualAttendees: 580,\n    durationHours: 6,\n    serviceLevel: 'vip',\n    complexityFactor: 1.4,\n    vipGuests: 220,\n    venue: { type: 'ballroom', zones: 4 },\n    departments: {\n      Operations: 14,\n      Security: 16,\n      Hospitality: 40,\n      'A/V': 10,\n      Logistics: 12\n    }\n  },\n  {\n    id: 'evt_004',\n    name: 'Regional Sports Championship',\n    eventType: 'sports',\n    actualAttendees: 7700,\n    durationHours: 8,\n    serviceLevel: 'premium',\n    complexityFactor: 1.6,\n    vipGuests: 300,\n    venue: { type: 'arena', zones: 10 },\n    departments: {\n      Operations: 70,\n      Security: 110,\n      Hospitality: 58,\n      'A/V': 30,\n      Logistics: 54\n    }\n  },\n  {\n    id: 'evt_005',\n    name: 'Garden Wedding Weekend',\n    eventType: 'wedding',\n    actualAttendees: 210,\n    durationHours: 10,\n    serviceLevel: 'vip',\n    complexityFactor: 1.5,\n    vipGuests: 60,\n    venue: { type: 'outdoor', zones: 3 },\n    departments: {\n      Operations: 8,\n      Security: 6,\n      Hospitality: 28,\n      'A/V': 6,\n      Logistics: 8\n    }\n  },\n  {\n    id: 'evt_006',\n    name: 'Indie Artist Tour Stop',\n    eventType: 'concert',\n    actualAttendees: 3100,\n    durationHours: 5,\n    serviceLevel: 'standard',\n    complexityFactor: 1.1,\n    vipGuests: 120,\n    venue: { type: 'arena', zones: 5 },\n    departments: {\n      Operations: 36,\n      Security: 48,\n      Hospitality: 30,\n      'A/V': 22,\n      Logistics: 26\n    }\n  }\n];\n\nreturn items.map(item => ({ json: { event: item.json, historicalEvents } }));"
+      },
+      "id": "Load_Benchmarks",
+      "name": "Load Historical Benchmarks",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [820, 320]
+    },
+    {
+      "parameters": {
+        "functionCode": "const event = items[0].json.event;\nconst historicalEvents = items[0].json.historicalEvents;\n\nconst uniqueDepartments = Array.from(new Set(historicalEvents.flatMap(e => Object.keys(e.departments))));\n\nconst scoreEventSimilarity = (input, historical) => {\n  const eventTypeWeight = input.eventType === historical.eventType ? 1.4 : 1;\n  const venueTypeWeight = input.venue.type === historical.venue.type ? 1.25 : 1;\n  const zoneWeight = 1 - Math.min(Math.abs(input.venue.zones - historical.venue.zones) / 10, 0.4);\n  const attendeeDiff = Math.abs(historical.actualAttendees - input.expectedAttendees);\n  const attendeeWeight = 1 - Math.min(attendeeDiff / Math.max(input.expectedAttendees, 1), 0.6);\n  const serviceWeight = input.serviceLevel === historical.serviceLevel ? 1.25 : input.serviceLevel === 'vip' ? 1.1 : 1;\n  const complexityDiff = Math.abs(historical.complexityFactor - input.complexityFactor);\n  const complexityWeight = 1 - Math.min(complexityDiff / 3, 0.3);\n  const vipWeight = 1 - Math.min(Math.abs(historical.vipGuests - input.vipGuests) / (input.vipGuests + 50), 0.25);\n  return Math.max(eventTypeWeight * venueTypeWeight * zoneWeight * attendeeWeight * serviceWeight * complexityWeight * vipWeight, 0.05);\n};\n\nconst baseRatios = uniqueDepartments.reduce((acc, department) => {\n  let headcount = 0;\n  let attendees = 0;\n  historicalEvents.forEach(sample => {\n    if (sample.departments[department]) {\n      headcount += sample.departments[department];\n      attendees += sample.actualAttendees;\n    }\n  });\n  acc[department] = attendees ? headcount / attendees : 0.02;\n  return acc;\n}, {});\n\nconst recommendations = uniqueDepartments.map(department => {\n  let weightedRatioSum = 0;\n  let totalWeight = 0;\n\n  historicalEvents.forEach(sample => {\n    const ratio = sample.departments[department] ? sample.departments[department] / Math.max(sample.actualAttendees, 1) : null;\n    if (!ratio) return;\n    const weight = scoreEventSimilarity(event, sample);\n    weightedRatioSum += ratio * weight;\n    totalWeight += weight;\n  });\n\n  const baselineRatio = baseRatios[department] || 0.015;\n  const ratio = totalWeight ? weightedRatioSum / totalWeight : baselineRatio;\n  const baseHeadcount = ratio * event.expectedAttendees;\n\n  const serviceMultiplier = event.serviceLevel === 'vip' ? 1.22 : event.serviceLevel === 'premium' ? 1.12 : 1;\n  const complexityMultiplier = 1 + (event.complexityFactor - 1) * 0.45;\n  const durationMultiplier = 1 + Math.max(event.durationHours - 6, 0) * 0.04;\n  const zoneMultiplier = 1 + Math.max(event.venue.zones - 5, 0) * 0.06;\n  const attendeeMultiplier = event.expectedAttendees > 3000 ? 1.08 : 1;\n\n  const recommended = Math.ceil(baseHeadcount * serviceMultiplier * complexityMultiplier * durationMultiplier * zoneMultiplier * attendeeMultiplier);\n  const buffer = Math.ceil(Math.max(1, recommended * 0.08));\n\n  return {\n    department,\n    recommended,\n    min: Math.max(1, Math.round(baseHeadcount - buffer)),\n    max: Math.round(recommended + buffer),\n    confidence: Number(Math.max(0.35, Math.min(0.95, totalWeight / 6 + 0.3)).toFixed(2))\n  };\n});\n\nreturn [{ json: { event, recommendations } }];"
+      },
+      "id": "Calculate_Staffing",
+      "name": "Calculate Staffing",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [1080, 320]
+    },
+    {
+      "parameters": {
+        "fields": {
+          "values": {
+            "string": [
+              {
+                "name": "status",
+                "value": "ready"
+              }
+            ]
+          },
+          "json": [
+            {
+              "name": "event",
+              "value": "={{$json.event}}"
+            },
+            {
+              "name": "departments",
+              "value": "={{$json.recommendations}}"
+            }
+          ]
+        }
+      },
+      "id": "Format_Response",
+      "name": "Format Response",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [1340, 320]
+    },
+    {
+      "parameters": {
+        "fields": {
+          "values": {
+            "number": [
+              {
+                "name": "totalHeadcount",
+                "value": "={{$json[\"departments\"].reduce((sum, dept) => sum + dept.recommended, 0)}}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "Summarize",
+      "name": "Summarize Totals",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [1560, 320]
+    }
+  ],
+  "connections": {
+    "Inbound Event Profile": {
+      "main": [
+        [
+          {
+            "node": "Normalize Event Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Event Payload": {
+      "main": [
+        [
+          {
+            "node": "Load Historical Benchmarks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Historical Benchmarks": {
+      "main": [
+        [
+          {
+            "node": "Calculate Staffing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Staffing": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Response": {
+      "main": [
+        [
+          {
+            "node": "Summarize Totals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "id": "1",
+  "pinData": {},
+  "tags": [
+    {
+      "id": "n8n_tag_staffing",
+      "name": "staffing"
+    }
+  ]
+}

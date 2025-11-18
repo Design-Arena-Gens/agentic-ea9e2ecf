@@ -1,0 +1,158 @@
+[
+  {
+    "id": "evt_001",
+    "name": "Tech Innovators Summit",
+    "date": "2023-09-12",
+    "eventType": "conference",
+    "expectedAttendees": 1300,
+    "actualAttendees": 1200,
+    "durationHours": 9,
+    "serviceLevel": "premium",
+    "complexityFactor": 1.2,
+    "alcoholService": false,
+    "vipGuests": 150,
+    "venue": {
+      "capacity": 1500,
+      "type": "convention_center",
+      "zones": 6
+    },
+    "departments": {
+      "Operations": 24,
+      "Security": 18,
+      "Hospitality": 36,
+      "A/V": 16,
+      "Logistics": 18
+    },
+    "notes": "Multi-track keynotes and partner expo"
+  },
+  {
+    "id": "evt_002",
+    "name": "City Lights Music Festival",
+    "date": "2023-07-01",
+    "eventType": "festival",
+    "expectedAttendees": 5000,
+    "actualAttendees": 4800,
+    "durationHours": 12,
+    "serviceLevel": "vip",
+    "complexityFactor": 1.8,
+    "alcoholService": true,
+    "vipGuests": 400,
+    "venue": {
+      "capacity": 5200,
+      "type": "outdoor",
+      "zones": 8
+    },
+    "departments": {
+      "Operations": 60,
+      "Security": 85,
+      "Hospitality": 48,
+      "A/V": 25,
+      "Logistics": 42
+    },
+    "notes": "Requires road closures and extensive perimeter control"
+  },
+  {
+    "id": "evt_003",
+    "name": "Elite Corporate Gala",
+    "date": "2023-11-05",
+    "eventType": "corporate",
+    "expectedAttendees": 600,
+    "actualAttendees": 580,
+    "durationHours": 6,
+    "serviceLevel": "vip",
+    "complexityFactor": 1.4,
+    "alcoholService": true,
+    "vipGuests": 220,
+    "venue": {
+      "capacity": 650,
+      "type": "ballroom",
+      "zones": 4
+    },
+    "departments": {
+      "Operations": 14,
+      "Security": 16,
+      "Hospitality": 40,
+      "A/V": 10,
+      "Logistics": 12
+    },
+    "notes": "Run of show includes awards program and plated dinner"
+  },
+  {
+    "id": "evt_004",
+    "name": "Regional Sports Championship",
+    "date": "2024-03-23",
+    "eventType": "sports",
+    "expectedAttendees": 8000,
+    "actualAttendees": 7700,
+    "durationHours": 8,
+    "serviceLevel": "premium",
+    "complexityFactor": 1.6,
+    "alcoholService": true,
+    "vipGuests": 300,
+    "venue": {
+      "capacity": 9000,
+      "type": "arena",
+      "zones": 10
+    },
+    "departments": {
+      "Operations": 70,
+      "Security": 110,
+      "Hospitality": 58,
+      "A/V": 30,
+      "Logistics": 54
+    },
+    "notes": "Credentialed media mixed with general admission"
+  },
+  {
+    "id": "evt_005",
+    "name": "Garden Wedding Weekend",
+    "date": "2024-05-18",
+    "eventType": "wedding",
+    "expectedAttendees": 220,
+    "actualAttendees": 210,
+    "durationHours": 10,
+    "serviceLevel": "vip",
+    "complexityFactor": 1.5,
+    "alcoholService": true,
+    "vipGuests": 60,
+    "venue": {
+      "capacity": 250,
+      "type": "outdoor",
+      "zones": 3
+    },
+    "departments": {
+      "Operations": 8,
+      "Security": 6,
+      "Hospitality": 28,
+      "A/V": 6,
+      "Logistics": 8
+    },
+    "notes": "Multi-day schedule with ceremony flip and after-party"
+  },
+  {
+    "id": "evt_006",
+    "name": "Indie Artist Tour Stop",
+    "date": "2024-02-10",
+    "eventType": "concert",
+    "expectedAttendees": 3200,
+    "actualAttendees": 3100,
+    "durationHours": 5,
+    "serviceLevel": "standard",
+    "complexityFactor": 1.1,
+    "alcoholService": true,
+    "vipGuests": 120,
+    "venue": {
+      "capacity": 3500,
+      "type": "arena",
+      "zones": 5
+    },
+    "departments": {
+      "Operations": 36,
+      "Security": 48,
+      "Hospitality": 30,
+      "A/V": 22,
+      "Logistics": 26
+    },
+    "notes": "GA floor with reserved balconies"
+  }
+]
